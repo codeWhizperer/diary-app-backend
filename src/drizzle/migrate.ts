@@ -1,15 +1,18 @@
 import * as dotenv from 'dotenv';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import path from 'path';
-import pg from 'pg';
+import * as path from 'path';
+import { Pool } from 'pg';
 import { exit } from 'process';
 import * as allSchema from './schema';
+import { sql } from 'drizzle-orm';
 
-dotenv.config();
+dotenv.config({
+  path: '.env',
+});
 
 (async () => {
-  const pool = new pg.Pool({
+  const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
   });
 
@@ -21,10 +24,11 @@ dotenv.config();
     },
   });
 
-  // Look for migrations in the src/drizzle/migrations folder
+  // Enable uuid extension before running migrations
+  await db.execute(sql`CREATE EXTENSION IF NOT EXISTS "uuid-ossp"`);
+
   const migrationPath = path.join(process.cwd(), 'src/drizzle/migrations');
 
-  // Run the migrations
   await migrate(db, { migrationsFolder: migrationPath });
 
   console.log('Migration complete');
