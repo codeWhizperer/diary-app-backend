@@ -18,6 +18,8 @@ export const diary = pgTable('diary', {
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' }),
   created_on: timestamp('created_on').defaultNow(),
+  updated_at: timestamp('updated_at'),
+  deleted_at: timestamp('deleted_at')
 });
 
 // Relations
